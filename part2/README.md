@@ -34,12 +34,38 @@ Copy-Item .env.example .env
 docker compose up --build
 ```
 
-سرویس روی `http://localhost:<APP_PORT>` بالا می‌آید و `queue-data` روی `/data` mount می‌شود،
-پس با حذف container داده‌ها از بین نمی‌روند. برای متوقف کردن سرویس `Ctrl+C` را بزنید و برای
-حذف containerها این دستور را اجرا کنید (volume باقی می‌ماند):
+`compose.yaml` دو سرویس دارد: `app` (همان سرویس صف) و `proxy` (nginx). فقط `proxy` به port
+میزبان وصل می‌شود و درخواست‌ها را بین نسخه‌های `app` پخش می‌کند؛ تنظیماتش در `nginx.conf`
+است. سرویس روی `http://localhost:<APP_PORT>` جواب می‌دهد و `queue-data` روی `/data` mount
+می‌شود، پس با حذف container داده‌ها از بین نمی‌روند. برای متوقف کردن سرویس `Ctrl+C` را بزنید
+و برای حذف containerها این دستور را اجرا کنید (volume باقی می‌ماند):
 
 ```
 docker compose down
+```
+
+## سه نسخه پشت proxy و آزمایش همزمانی
+
+```
+cd part2
+docker compose up -d --build --scale app=3
+docker compose ps
+python tools/concurrent_join.py --url http://localhost:8000 --drain
+```
+
+آزمایش را روی صف خالی اجرا کنید. اگر صف داده دارد، اول containerها را حذف و volume را پاک
+کنید تا دوباره خالی ساخته شود:
+
+```
+docker compose down
+docker volume rm queue-data
+```
+
+اینکه درخواست‌ها به کدام نسخه رفته‌اند در log هر نسخه و در log پروکسی (`upstream=`) دیده می‌شود:
+
+```
+docker compose logs --tail 3 app
+docker compose logs proxy
 ```
 
 ## آزمایش دستی با Postman
