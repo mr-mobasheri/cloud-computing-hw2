@@ -8,6 +8,33 @@ from __future__ import annotations
 
 from pathlib import Path
 
+MAX_NAME_LENGTH = 40
+
+
+def _validated(name: str) -> str:
+    cleaned = name.strip()
+    if "\n" in name:
+        raise ValueError("name contains a newline")
+    if not cleaned:
+        raise ValueError("name is empty")
+    if len(cleaned) > MAX_NAME_LENGTH:
+        raise ValueError("name is too long")
+    return cleaned
+
+
+def _names(path: str | Path) -> list[str]:
+    try:
+        with open(path, encoding="utf-8", newline="\n") as file:
+            content = file.read()
+    except FileNotFoundError:
+        return []
+    return [line for line in content.split("\n") if line]
+
+
+def _store(path: str | Path, names: list[str]) -> None:
+    with open(path, "w", encoding="utf-8", newline="\n") as file:
+        file.writelines(f"{name}\n" for name in names)
+
 
 def join(path: str | Path, name: str) -> int:
     """Append one person and return the ticket number.
@@ -18,7 +45,11 @@ def join(path: str | Path, name: str) -> int:
     stripped name is empty, longer than 40 characters, or the original
     name contains a newline.
     """
-    raise NotImplementedError("TODO: append a line and return the ticket number")
+    cleaned = _validated(name)
+    names = _names(path)
+    names.append(cleaned)
+    _store(path, names)
+    return len(names)
 
 
 def take(path: str | Path) -> str:
@@ -26,4 +57,8 @@ def take(path: str | Path) -> str:
 
     Raise LookupError when the file is missing or has no names.
     """
-    raise NotImplementedError("TODO: remove the first line and return that name")
+    names = _names(path)
+    if not names:
+        raise LookupError("queue is empty")
+    _store(path, names[1:])
+    return names[0]
