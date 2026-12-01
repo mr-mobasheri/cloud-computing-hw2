@@ -13,7 +13,11 @@ def main() -> None:
     #   4. Welcome To Cloud Computing Course - Fall 1405
     #
     # You do not need to import the package you put in requirements.txt.
-    raise NotImplementedError("TODO: print the four lines")
+    # cache test: comment line 3
+    print("Mohammadreza")
+    print("Mobasheri")
+    print("40231047")
+    print("Welcome To Cloud Computing Course - Fall 1405")
 
 
 if __name__ == "__main__":
