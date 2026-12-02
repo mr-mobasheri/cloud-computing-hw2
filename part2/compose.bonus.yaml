@@ -44,7 +44,7 @@ services:
       - app
 
   db-exporter:
-    image: oliver006/redis_exporter:v1.66.0-alpine
+    image: quay.io/oliver006/redis_exporter:latest
     environment:
       REDIS_ADDR: redis://db:6379
       REDIS_PASSWORD: "${REDIS_PASSWORD}"
