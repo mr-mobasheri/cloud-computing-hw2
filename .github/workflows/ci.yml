@@ -107,6 +107,8 @@ jobs:
             echo "tag $VERSION already exists"
             exit 0
           fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$VERSION" -m "Release $VERSION for commit $GITHUB_SHA"
           git push origin "refs/tags/$VERSION"
 
