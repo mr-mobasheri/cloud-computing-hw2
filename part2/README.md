@@ -82,3 +82,22 @@ docker compose logs proxy
 
 در Postman فایل `postman/lab-queue.postman_collection.json` را import کنید.
 متغیر `baseUrl` همان `http://localhost:<APP_PORT>` است و درخواست‌ها را از بالا به پایین بفرستید.
+
+## نسخۀ امتیازی (Redis و Prometheus)
+
+در فایل `compose.bonus.yaml` صف به جای فایل متنی داخل `Redis` (با AOF و `appendfsync everysec`)
+نگهداری می‌شود و متریک‌های `app` (مسیر `/metrics`) و `redis_exporter` توسط `Prometheus`
+جمع‌آوری می‌شوند. مقدار `REDIS_PASSWORD` را در فایل `.env` قرار دهید و سپس اجرا کنید:
+
+```
+cd part2
+docker compose -f compose.bonus.yaml up -d --build --scale app=3
+docker compose -f compose.bonus.yaml ps
+```
+
+رابط وب Prometheus روی `http://localhost:9090` در دسترس است. برای متوقف کردن و حذف containerها:
+
+```
+docker compose -f compose.bonus.yaml down
+```
+
